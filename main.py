@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 import httpx, qrcode, uvicorn
 from fastapi import FastAPI, Header, HTTPException, Depends, Request
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
