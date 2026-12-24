@@ -62,3 +62,5 @@ class ServerSync:
     def submit_transaction(self, tx):
         h = hashlib.sha256(f"{tx.memo}:{uuid.uuid4()}".encode()).hexdigest()
         return {"hash": h, "successful": True}
+
+Server = ServerSync
