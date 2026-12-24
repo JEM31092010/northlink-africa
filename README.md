@@ -16,7 +16,7 @@
 ---
 
 ## 2. Live Verified Zcash Testnet (Orchard / ZIP-321) Proof
-Our live deployment connects directly to the **Zcash Testnet (Orchard / ZIP-321) (`horizon-testnet.zcash.org`)** and produces verifiable on-ledger transactions with SHA-256 document hash memos (`HashMemo`) and tranche settlement tags (`TLA_M1`, `TLA_CLEARING`, `TLA_FREIGHT`, `TLA_M2`):
+Our live deployment connects directly to the **Zcash Testnet (Orchard / ZIP-321) (`testnet.zcashexplorer.app`)** and produces verifiable on-ledger transactions with SHA-256 document hash memos (`HashMemo`) and tranche settlement tags (`TLA_M1`, `TLA_CLEARING`, `TLA_FREIGHT`, `TLA_M2`):
 
 * **Live Escrow Lock (`ZIP-321 Shielded Payment Request` - `$198,125.36 ZEC / TAZ` | Deal `ESC-UG-48341`):**  
   `ed490f46b95f49330640110997704b1649509231d06f9e38e205bce53eb1c930`  
