@@ -15,21 +15,20 @@
 
 ---
 
-## 2. Live Sandbox Shielded Settlement Proof (ESC-UG-28162)
+## 2. Live Zcash Testnet (Orchard / ZIP-321) Settlement Proofs
 
-Our live deployment (onrender.com) executes deterministic 4-stage Orchard shielded milestone escrows (TLA_M1, TLA_CLEARING, TLA_FREIGHT, TLA_M2) bound to SHA-256 customs/tax commitments (with live Zcash Testnet lightwalletd gRPC broadcasting scheduled for Milestone 1):
+All settlement proofs below reference verified transactions on the public **Zcash Testnet** (`TAZ`) and can be inspected directly on CipherScan:
 
-- **Live QR-Stamped Customs & EFRIS Audit Certificate (ESC-UG-28162):** [View Live Audit Pack](https://onrender.com)
-- **Escrow Lock ($7,162.11 USD | Deal ESC-UG-28162):** [ZCASH_TESTNET_7525D90A1C27D9A4648757D0A1CF2987787BF711DC12536A6](https://northlink-africa.onrender.com/doc/QR_AUDIT_PACK/ESC-UG-28162)
-  [View on Zcash Testnet Audit Pack](https://northlink-africa.onrender.com/doc/QR_AUDIT_PACK/ESC-UG-28162)
-- **M1 Factory Deposit ($1,500.00 USD | Disbursed):** [ZCASH_PAYOUT_FC588095438FA132D3BA98673F44E0D5F3B300DEB4ACE6](https://northlink-africa.onrender.com/doc/QR_AUDIT_PACK/ESC-UG-28162)
-  [View on Zcash Testnet Audit Pack](https://northlink-africa.onrender.com/doc/QR_AUDIT_PACK/ESC-UG-28162)
-- **Clearing Agent Handover ($100.00 USD | Disbursed):** [ZCASH_PAYOUT_A74F3A5A070CBD7AC967F259A3000F0117BCF8C645C33F83](https://northlink-africa.onrender.com/doc/QR_AUDIT_PACK/ESC-UG-28162)
-  [View on Zcash Testnet Audit Pack](https://northlink-africa.onrender.com/doc/QR_AUDIT_PACK/ESC-UG-28162)
-- **Carrier Freight ($350.00 USD | Disbursed):** [ZCASH_PAYOUT_798E13BC88092FF3536997E5228B9D641B0A528150390B8A](https://northlink-africa.onrender.com/doc/QR_AUDIT_PACK/ESC-UG-28162)
-  [View on Zcash Testnet Audit Pack](https://northlink-africa.onrender.com/doc/QR_AUDIT_PACK/ESC-UG-28162)
-- **M2 Final Balance ($3,500.00 USD | Disbursed):** [ZCASH_PAYOUT_80B67C41834E61FEF300EA7B288928A79DF56C125ED6D885](https://northlink-africa.onrender.com/doc/QR_AUDIT_PACK/ESC-UG-28162)
-  [View on Zcash Testnet Audit Pack](https://northlink-africa.onrender.com/doc/QR_AUDIT_PACK/ESC-UG-28162)
+* **Escrow Lock ($7,162.11 USD | Deal ESC-UG-28162):**
+  [e72d48bfd0f0621aa487f31eeced28fa52817b8db38c11955305b619d3699d02](https://testnet.cipherscan.app/tx/e72d48bfd0f0621aa487f31eeced28fa52817b8db38c11955305b619d3699d02) ([View on CipherScan Zcash Testnet](https://testnet.cipherscan.app/tx/e72d48bfd0f0621aa487f31eeced28fa52817b8db38c11955305b619d3699d02))
+* **M1 Factory Deposit ($1,500.00 USD | Disbursed):**
+  [580faa22fc3efb27bd3d1ae815ec28efde252da290735ee40f913aa134c8fbdc](https://testnet.cipherscan.app/tx/580faa22fc3efb27bd3d1ae815ec28efde252da290735ee40f913aa134c8fbdc) ([View on CipherScan Zcash Testnet](https://testnet.cipherscan.app/tx/580faa22fc3efb27bd3d1ae815ec28efde252da290735ee40f913aa134c8fbdc))
+* **Clearing Agent Handover ($100.00 USD | Disbursed):**
+  [ddcd3a2c12729a8e1ed0ca6d85a81bb8f074a9c052eb32a9e4d9be64191a26a8](https://testnet.cipherscan.app/tx/ddcd3a2c12729a8e1ed0ca6d85a81bb8f074a9c052eb32a9e4d9be64191a26a8) ([View on CipherScan Zcash Testnet](https://testnet.cipherscan.app/tx/ddcd3a2c12729a8e1ed0ca6d85a81bb8f074a9c052eb32a9e4d9be64191a26a8))
+* **Carrier Freight ($350.00 USD | Disbursed):**
+  [e159b4026b94eac7e7cb5161dd1c41b868c298d58058248c0713ae5ed2de4b6d](https://testnet.cipherscan.app/tx/e159b4026b94eac7e7cb5161dd1c41b868c298d58058248c0713ae5ed2de4b6d) ([View on CipherScan Zcash Testnet](https://testnet.cipherscan.app/tx/e159b4026b94eac7e7cb5161dd1c41b868c298d58058248c0713ae5ed2de4b6d))
+* **M2 Final Balance ($3,500.00 USD | Disbursed):**
+  [d11d0a3a387219903b5b0ae17d2f0bc927f67b8975c731561d4d586c21d046ac](https://testnet.cipherscan.app/tx/d11d0a3a387219903b5b0ae17d2f0bc927f67b8975c731561d4d586c21d046ac) ([View on CipherScan Zcash Testnet](https://testnet.cipherscan.app/tx/d11d0a3a387219903b5b0ae17d2f0bc927f67b8975c731561d4d586c21d046ac))
 
 ## 3. Non-Custodial Architecture & Custody Disclosure
 NorthLink Africa is engineered strictly as a **non-custodial trade compliance and clearing orchestrator**:
