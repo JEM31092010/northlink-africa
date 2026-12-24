@@ -1,0 +1,2 @@
+class AiohttpClient:
+    pass
