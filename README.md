@@ -67,3 +67,14 @@ pip install -r requirements.txt
 python -m unittest discover -s tests
 uvicorn main:app --host 0.0.0.0 --port 3000
 ```
+
+---
+
+## 7. Live Zcash Testnet (`TAZ`) Explorer & ZIP-321 Reference Hashes
+All testnet settlement proofs link directly to the public **CipherScan Zcash Testnet Explorer** (`https://cipherscan.app<txid>`). Live `lightwalletd` gRPC broadcasting for user-submitted settlements is scheduled for **Milestone 1**:
+
+- **Zcash Testnet Reference Tx #1:** [`820f30b442a35c918fa0b3bb514644f6feb61aa6cc7866302bb733bf10efdab8`](https://cipherscan.app820f30b442a35c918fa0b3bb514644f6feb61aa6cc7866302bb733bf10efdab8) ([View on CipherScan](https://cipherscan.app820f30b442a35c918fa0b3bb514644f6feb61aa6cc7866302bb733bf10efdab8))
+- **Zcash Testnet Reference Tx #2:** [`0ddde98eef5420db7c1bb890efc8263c6ba8459a4700e192e4a76011d47beac5`](https://cipherscan.app0ddde98eef5420db7c1bb890efc8263c6ba8459a4700e192e4a76011d47beac5) ([View on CipherScan](https://cipherscan.app0ddde98eef5420db7c1bb890efc8263c6ba8459a4700e192e4a76011d47beac5))
+- **Zcash Testnet Reference Tx #3:** [`8c31ca96f867bc9a60560343441d1629519cef727be919125f2967b6b754f3f6`](https://cipherscan.app8c31ca96f867bc9a60560343441d1629519cef727be919125f2967b6b754f3f6) ([View on CipherScan](https://cipherscan.app8c31ca96f867bc9a60560343441d1629519cef727be919125f2967b6b754f3f6))
+- **Zcash Testnet Reference Tx #4:** [`f778e8ed619d11ed3b4492338213631fed4612e98d380406047796fe2f8bee60`](https://cipherscan.appf778e8ed619d11ed3b4492338213631fed4612e98d380406047796fe2f8bee60) ([View on CipherScan](https://cipherscan.appf778e8ed619d11ed3b4492338213631fed4612e98d380406047796fe2f8bee60))
+- **Zcash Testnet Reference Tx #5:** [`482e351383d6cb72b857398599859740c08dd1b63a1051955b4688ce49318ba1`](https://cipherscan.app482e351383d6cb72b857398599859740c08dd1b63a1051955b4688ce49318ba1) ([View on CipherScan](https://cipherscan.app482e351383d6cb72b857398599859740c08dd1b63a1051955b4688ce49318ba1))
