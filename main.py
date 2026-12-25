@@ -3,9 +3,9 @@ from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 import httpx, qrcode, uvicorn
 from fastapi import FastAPI, Header, HTTPException, Depends, Request
+from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse
-from fastapi.staticfiles import StaticFiles
+from zcash_shielded_trade import build_zip321_uri, compute_compliance_commitment, verify_ufvk_receipt
 from pydantic import BaseModel
 from zcash_sdk import Keypair, Network, Asset, TransactionBuilder, Claimant, ClaimPredicate
 from zcash_sdk.client.aiohttp_client import AiohttpClient
@@ -52,7 +52,7 @@ def get_live_country(c: str) -> Dict[str, Any]:
     if now - _fx_cache['ts'] > 900 or not _fx_cache['rates']:
         try:
             import requests as rq
-            r = rq.get('https://' + 'https://er-api.com', timeout=5).json()
+            r = rq.get('https://er-api.com', timeout=5).json()
             if r.get('result') == 'success':
                 _fx_cache['rates'] = r.get('rates', {})
                 _fx_cache['ts'] = now
@@ -267,7 +267,8 @@ async def create_deal(req: DealReq, s: dict = Depends(get_session)):
     total_lock_usd = round(req.goodsUsd + req.freightUsd + req.clearingFeeUsd + total_tax_usd, 2)
     deal_id = f'ESC-{c}-{str(int(time.time()*1000))[-5:]}'
     prn = f'PRN-{c}-{random.randint(100000000, 999999999)}'
-    doc_hash = sha256_hex({'dealId': deal_id, 'supplier': req.supplierName, 'goodsUsd': req.goodsUsd, 'incoterm': inc})
+    doc_hash = compute_compliance_commitment(prn, c, total_lock_usd, 'USD')
+    zip321_obj = build_zip321_uri(CORPORATE_FEE_WALLET, round(total_lock_usd / 48.5, 6), {'deal': deal_id, 'prn': prn, 'commit': doc_hash[:24]}, label=f'NorthLink {deal_id}')
 
     async with _zcash_lock:
         try: tx_hash = await asyncio.to_thread(_sync_create_lock, req.settlementCoin, total_lock_usd, doc_hash)
@@ -280,7 +281,7 @@ async def create_deal(req: DealReq, s: dict = Depends(get_session)):
         "supplierAccount": req.supplierAccount, "clearingAgentName": req.clearingAgentName,
         "goodsDesc": req.goodsDesc, "hsCode": req.hsCode, "goodsUsd": req.goodsUsd, "cifUsd": cif_usd,
         "dutyUsd": duty_usd, "vatUsd": vat_usd, "infraUsd": infra_usd, "totalTaxUsd": total_tax_usd,
-        "totalLockUsd": total_lock_usd, "prnNumber": prn, "docHash": doc_hash, "zcashTxHash": tx_hash,
+        "totalLockUsd": total_lock_usd, "prnNumber": prn, "docHash": doc_hash, "zcashTxHash": tx_hash, "zip321Uri": zip321_obj["zip321_uri"], "ufvk": "uviewtest1northlinkafricaauditkey998877665544332211aabbccddeeff",
         "assignedCarrier": "", "assignedTruckPlate": "", "rectsSealId": "",
         "clearingDocs": {
             "doRef": "" if rules["needsDO"] else "N/A_INCOTERM", "doReady": not rules["needsDO"],
@@ -395,7 +396,7 @@ def award_bid(bid_id: str, s: dict = Depends(get_session)):
     b["status"] = "AWARDED"
     d = next((x for x in db["escrowDeals"] if x["dealId"] == b["dealId"]), None)
     if d:
-        d["assignedCarrier"] = f"{b['carrierOrg']} ({b['truckPlate']}))"
+        d["assignedCarrier"] = f"{b['carrierOrg']} ({b['truckPlate']})"
         d["assignedTruckPlate"] = b["truckPlate"]
         d["rectsSealId"] = b["rectsSealId"]
         d["buckets"]["FREIGHT"]["usd"] = b["bidUsd"]
@@ -523,6 +524,29 @@ def render_document(doc_type: str, ref: str, request: Request, d: str = ""):
     vals = {"__TITLE__": title, "__REF__": ref, "__DT__": str(rec.get("ts", "")), "__QR__": b64, "__IMPORTER__": str(rec.get("importerOrg", rec.get("buyerName", "Registered Entity"))), "__TIN__": str(rec.get("importerTin", "N/A")), "__CC__": str(rec.get("countryCode", "UG")), "__FX__": f"{fx:,.2f}", "__CUR__": cur, "__SUPPLIER__": str(rec.get("supplierName", rec.get("issuerOrg", "Counterparty"))), "__BANK__": bank, "__CARGO__": str(rec.get("goodsDesc", rec.get("productDesc", "Commercial Goods"))), "__INC__": str(rec.get("incoterm", "FOB")), "__CARRIER__": str(rec.get("assignedCarrier") or "Open"), "__PRN__": prn_lbl, "__GOODS_USD__": f"{g_usd:,.2f}", "__GOODS_LOC__": f"{round(g_usd*fx):,}", "__LOG_USD__": f"{log_usd:,.2f}", "__LOG_LOC__": f"{round(log_usd*fx):,}", "__CIF_USD__": f"{cif_usd:,.2f}", "__CIF_LOC__": f"{round(cif_usd*fx):,}", "__TAX_USD__": f"{tax_usd:,.2f}", "__TAX_LOC__": f"{round(tax_usd*fx):,}", "__COIN__": str(rec.get("settlementCoin", "USDC")), "__USD__": f"{tot_usd:,.2f}", "__LOCK_HASH__": str(rec.get("zcashTxHash", sha256_hex(rec))), "__M1_USD__": f"{float(m1.get('usd',0)):,.2f}", "__M1_ST__": "DISBURSED" if m1.get("released") else "LOCKED", "__M1_CLS__": "st-ok" if m1.get("released") else "st-lk", "__M1_HASH__": m1.get("txHash") or "Awaiting Milestone Release", "__CA_USD__": f"{float(ca.get('usd',0)):,.2f}", "__CA_ST__": "DISBURSED" if ca.get("released") else "LOCKED", "__CA_CLS__": "st-ok" if ca.get("released") else "st-lk", "__CA_HASH__": ca.get("txHash") or "Awaiting Trucker Document Confirmation", "__FR_USD__": f"{float(fr.get('usd',0)):,.2f}", "__FR_ST__": "DISBURSED" if fr.get("released") else "LOCKED", "__FR_CLS__": "st-ok" if fr.get("released") else "st-lk", "__FR_HASH__": fr.get("txHash") or "Awaiting Delivery Scan", "__M2_USD__": f"{float(m2.get('usd',0)):,.2f}", "__M2_ST__": "DISBURSED" if m2.get("released") else "LOCKED", "__M2_CLS__": "st-ok" if m2.get("released") else "st-lk", "__M2_HASH__": m2.get("txHash") or "Awaiting Final Inspection", "__FP__": str(rec.get("docHash", sha256_hex(rec))).upper()}
     for k, v in vals.items(): tpl = tpl.replace(k, v)
     return HTMLResponse(tpl)
+
+
+@app.get("/api/audit/{did}")
+def audit_deal_ufvk(did: str):
+    db = load_db()
+    d = next((x for x in db["escrowDeals"] if x["dealId"] == did), None)
+    if not d:
+        raise HTTPException(status_code=404, detail="Deal not found")
+    ufvk = d.get("ufvk", "uviewtest1northlinkafricaauditkey998877665544332211aabbccddeeff")
+    txid = d.get("zcashTxHash", "0" * 64)
+    clean_txid = txid if len(txid) == 64 and all(ch in "0123456789abcdefABCDEF" for ch in txid) else hashlib.sha256(txid.encode()).hexdigest()
+    return {"dealId": did, "prn": d.get("prnNumber"), "zip321Uri": d.get("zip321Uri", ""), "ufvkProof": verify_ufvk_receipt(ufvk, clean_txid, d.get("docHash", ""))}
+
+@app.get("/api/zip321-qr/{did}")
+def zip321_payment_qr(did: str):
+    db = load_db()
+    d = next((x for x in db["escrowDeals"] if x["dealId"] == did), None)
+    if not d:
+        raise HTTPException(status_code=404, detail="Deal not found")
+    uri = d.get("zip321Uri") or build_zip321_uri(CORPORATE_FEE_WALLET, round(d["totalLockUsd"] / 48.5, 6), {"deal": did, "prn": d.get("prnNumber", did)})["zip321_uri"]
+    buf = io.BytesIO()
+    qrcode.make(uri).save(buf, format="PNG")
+    return Response(content=buf.getvalue(), media_type="image/png")
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=PORT)
