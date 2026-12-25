@@ -62,7 +62,7 @@ Reusable Python package included in `zcash_shielded_trade/`:
 
 ## 6. Local Setup & Testing
 ```bash
-git clone https://github.com northlink-africa
+git clone https://github.com && cd northlink-africa
 pip install -r requirements.txt
 python -m unittest discover -s tests
 uvicorn main:app --host 0.0.0.0 --port 3000
