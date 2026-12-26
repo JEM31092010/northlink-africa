@@ -1,3 +1,5 @@
+[![CI](https://github.com)](https://github.com)
+
 # NorthLink Africa
 ### Non-Custodial Shielded B2B Trade Clearing, Anti-Counterfeit Passports & Regulatory Tax OS on Zcash
 
