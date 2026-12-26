@@ -1,4 +1,4 @@
-[![CI](https://github.com)](https://github.com)
+[![CI](https://github.com/JEM31092010/northlink-africa/actions/workflows/ci.yml/badge.svg)](https://github.com/JEM31092010/northlink-africa/actions/workflows/ci.yml)
 
 # NorthLink Africa
 ### Non-Custodial Shielded B2B Trade Clearing, Anti-Counterfeit Passports & Regulatory Tax OS on Zcash
