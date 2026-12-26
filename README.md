@@ -3,8 +3,8 @@
 # NorthLink Africa
 ### Non-Custodial Shielded B2B Trade Clearing, Anti-Counterfeit Passports & Regulatory Tax OS on Zcash
 
-- **Live Prototype:** [https://https://onrender.com](https://https://onrender.com)
-- **Repository:** [https:https://github.com](https:https://github.com)
+- **Live Prototype:** [https://northlink-africa.onrender.com](https://northlink-africa.onrender.com)
+- **Repository:** [https://github.com/JEM31092010/northlink-africa](https://github.com/JEM31092010/northlink-africa)
 - **Target Markets:** Uganda (`UGX`), Kenya (`KES`), Tanzania (`TZS`), Rwanda (`RWF`), DR Congo (`CDF`), South Sudan (`SSP`)
 - **License:** MIT
 
