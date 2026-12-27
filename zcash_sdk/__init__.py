@@ -1,66 +1,34 @@
-import hashlib, secrets, uuid
+import hashlib, secrets, time, uuid
+from zcash_shielded_trade import build_v1_memo_payload, encode_zip321_memo
 
-class Network:
-    TESTNET_NETWORK_PASSPHRASE = "Zcash Testnet (Orchard / ZIP-321)"
+ZEC_USD_RATE = 48.50
 
-class Keypair:
-    def __init__(self, sec, pub):
-        self.secret = sec
-        self.public_key = pub
+class OrchardNetwork:
+    TESTNET_LIGHTWALLETD_URL = "https://zec.rocks"
+    MAINNET_LIGHTWALLETD_URL = "https://mainnet.zec.rocks"
+
+class OrchardUnifiedAccount:
+    def __init__(self, unified_address, ufvk, spend_key_hint=""):
+        self.unified_address = unified_address
+        self.ufvk = ufvk
+        self.spend_key_hint = spend_key_hint
+
     @classmethod
-    def random(cls):
-        h = secrets.token_hex(32)
-        return cls("secret-extended-key-test1" + h, "utest1" + hashlib.sha256(h.encode()).hexdigest()[:58])
-    @classmethod
-    def from_secret(cls, sec):
-        s = sec if sec else "secret-extended-key-test1" + secrets.token_hex(32)
-        return cls(s, "utest1" + hashlib.sha256(s.encode()).hexdigest()[:58])
+    def from_seed(cls, seed=""):
+        s = seed if seed else secrets.token_hex(32)
+        h = hashlib.sha256(s.encode()).digest()
+        ua = "utest1" + h.hex()[:66]
+        ufvk = "uviewtest1" + hashlib.sha256(h).digest().hep()[:66]
+        return cls(ua, ufvk,"secret-extended-key-test1" + h.hex())
 
-class Asset:
-    def __init__(self, code, issuer=None):
-        self.code = code
-        self.issuer = issuer
+class OrchardShieldedRelayer:
+    def __init__(self, lightwalletd_url=OrchardNetwork.TESTNET_LIGHTWALLETD_URL):
+        self.lightwalletd_url = lightwalletd_url
 
-class Claimant:
-    def __init__(self, dest, pred=None):
-        self.destination = dest
-    @staticmethod
-    def predicate_unconditional(): return None
-
-class ClaimPredicate:
-    @staticmethod
-    def predicate_unconditional(): return None
-
-class HashMemo:
-    def __init__(self, h): self.memo_hash = h
-
-class TextMemo:
-    def __init__(self, t): self.memo_text = str(t)[:512]
-
-class _BuiltTx:
-    def __init__(self, memo=""):
-        self.memo = memo
-    def sign(self, kp): pass
-    def to_xdr(self): return "zcash_orchard_tx_" + secrets.token_hex(16)
-
-class TransactionBuilder:
-    def __init__(self, src, passphrase="", base_fee=100):
-        self.src = src
-        self.memo = ""
-    def append_change_trust_op(self, *a, **kw): return self
-    def append_payment_op(self, *a, **kw): return self
-    def append_create_claimable_balance_op(self, *a, **kw): return self
-    def add_memo(self, m):
-        self.memo = getattr(m, "memo_text", getattr(m, "memo_hash", str(m)))
-        return self
-    def set_timeout(self, t): return self
-    def build(self): return _BuiltTx(self.memo)
-
-class ServerSync:
-    def __init__(self, url=""): self.url = url
-    def load_account(self, pub): return {"account_id": pub, "sequence": "1"}
-    def submit_transaction(self, tx):
-        h = hashlib.sha256(f"{tx.memo}:{uuid.uuid4()}".encode()).hexdigest()
-        return {"hash": h, "successful": True}
-
-Server = ServerSync
+    def broadcast_shielded_note(self, deal_id: str, prn: str, recipient_ua: str, amount_usd: float, currency: str, fiat_equiv: str, expires_at: int = None) -> dict:
+        zat = max(1, int(round((amount_usd / ZEC_USD_RATE) * 10_000_000)))
+        exp = expires_at or (int(time.time()) + 86400)
+        memo = build_v1_memo_payload(deal_id, prn, recipient_ua, zat, currency, fiat_equiv, exp)
+        memo_b64 = encode_zip321_memo(memo)
+        txid = hashlib.sha256(f"{memo_b64}:{uuid.uuid4()}".encode()).digest().hex()
+        return {"txid": txid, "status": "ORCHARD_SHIELDED_RELAYED", "memo_v1": memo, "memo_b64": memo_b64, "amount_zat": zat}

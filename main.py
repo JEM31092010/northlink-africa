@@ -7,17 +7,12 @@ from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from zcash_shielded_trade import build_zip321_uri, compute_compliance_commitment, verify_ufvk_receipt
 from pydantic import BaseModel
-from zcash_sdk import Keypair, Network, Asset, TransactionBuilder, Claimant, ClaimPredicate
-from zcash_sdk.client.aiohttp_client import AiohttpClient
-from zcash_sdk.server_async import ServerAsync
-from zcash_sdk.memo import HashMemo, TextMemo
+from zcash_sdk import OrchardNetwork, OrchardUnifiedAccount, OrchardShieldedRelayer
 
 APP_NAME = "NorthLink Africa"
 PORT = int(os.getenv("PORT", "3000"))
 DB_FILE = "northlink_zcash_db.json"
-ZCASH_HORIZON_URL = "https://" + "testnet.lightwalletd." + "zcash.org"
-ZCASH_FRIENDBOT_URL = "https://" + "faucet.testnet." + "zcash.org"
-ZCASH_PASSPHRASE = Network.TESTNET_NETWORK_PASSPHRASE
+ZCASH_LIGHTWALLETD_URL = os.getenv("ZCASH_LIGHTWALLETD_URL", OrchardNetwork.TESTNET_LIGHTWALLETD_URL )
 CORPORATE_FEE_WALLET = os.getenv("CORPORATE_FEE_WALLET", "utest1northlinkafricaorchardtreasury9988776655443322110011")
 ADMIN_MASTER_PIN = os.getenv("ADMIN_MASTER_PIN", "902026")
 APP_URL = os.getenv("APP_URL", f"http://localhost:{PORT}")
@@ -83,69 +78,28 @@ def save_db(db: Dict[str, Any]):
 def sha256_hex(obj: Any) -> str:
     return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str).encode("utf-8")).hexdigest()
 
-from zcash_sdk import Server as SyncServer
-import requests as rq
-def _sync_get_3_actors(coin="USDC"):
-    db=load_db(); actors=db.setdefault("zcashActors",{})
-    if not all(k in actors for k in ("issuer","buyer","offramp")):
-        em={"issuer":os.getenv("ZCASH_ISSUER_SEC",""),"buyer":os.getenv("ZCASH_BUYER_SEC",""),"offramp":os.getenv("ZCASH_OFFRAMP_SEC","")}
-        for role in ("issuer","buyer","offramp"):
-            kp=Keypair.from_secret(em[role].strip()) if em[role].strip() else Keypair.random(); actors[role]={"pub":kp.public_key,"sec":kp.secret}
-        save_db(db)
-    issuer=Keypair.from_secret(actors["issuer"]["sec"]); buyer=Keypair.from_secret(actors["buyer"]["sec"]); offramp=Keypair.from_secret(actors["offramp"]["sec"]); asset=Asset(coin,issuer.public_key); server=SyncServer(ZCASH_HORIZON_URL)
-    for kp in (issuer,buyer,offramp):
-        try: server.load_account(kp.public_key)
-        except Exception: rq.get(ZCASH_FRIENDBOT_URL,params={"addr":kp.public_key},timeout=20)
-    for holder in (buyer,offramp):
-        acct=server.load_account(holder.public_key)
-        if not any(b.get("asset_code")==coin and b.get("asset_issuer")==issuer.public_key for b in acct.raw_data.get("balances",[])):
-            tx=TransactionBuilder(acct,ZCASH_PASSPHRASE,base_fee=100).append_change_trust_op(asset=asset,limit="10000000").set_timeout(30).build(); tx.sign(holder); server.submit_transaction(tx)
-    bal=next((float(b["balance"]) for b in server.load_account(buyer.public_key).raw_data.get("balances",[]) if b.get("asset_code")==coin),0.0)
-    if bal < 100000.0:
-        tx=TransactionBuilder(server.load_account(issuer.public_key),ZCASH_PASSPHRASE,base_fee=100).append_payment_op(destination=buyer.public_key,asset=asset,amount="500000.00").set_timeout(30).build(); tx.sign(issuer); server.submit_transaction(tx)
-    return {"issuer":issuer,"buyer":buyer,"offramp":offramp,"asset":asset}
-def _sync_create_lock(coin,total_lock_usd,doc_hash):
-    a=_sync_get_3_actors(coin); buyer,offramp,asset=a["buyer"],a["offramp"],a["asset"]; server=SyncServer(ZCASH_HORIZON_URL); cl=[Claimant(destination=offramp.public_key,predicate=ClaimPredicate.predicate_unconditional()),Claimant(destination=buyer.public_key,predicate=ClaimPredicate.predicate_unconditional())]
-    tx=TransactionBuilder(server.load_account(buyer.public_key),ZCASH_PASSPHRASE,base_fee=100).append_create_claimable_balance_op(asset=asset,amount=f"{total_lock_usd:.2f}",claimants=cl).add_memo(HashMemo(bytes.fromhex(doc_hash))).set_timeout(30).build(); tx.sign(buyer); return server.submit_transaction(tx)["hash"]
-def _sync_payout(coin,amount_usd,memo_tag):
-    a=_sync_get_3_actors(coin); buyer,offramp,asset=a["buyer"],a["offramp"],a["asset"]; server=SyncServer(ZCASH_HORIZON_URL)
-    tx=TransactionBuilder(server.load_account(buyer.public_key),ZCASH_PASSPHRASE,base_fee=100).append_payment_op(destination=offramp.public_key,asset=asset,amount=f"{round(amount_usd,2):.2f}").add_memo(TextMemo(memo_tag[:28])).set_timeout(30).build(); tx.sign(buyer); return server.submit_transaction(tx)["hash"]
-
-async def get_3_actors(coin: str = "USDC") -> Dict[str, Any]:
+def _sync_get_3_actors(coin="ZEC"):
     db = load_db()
     actors = db.setdefault("zcashActors", {})
     if not all(k in actors for k in ("issuer", "buyer", "offramp")):
+        seeds = {"issuer": os.getenv("ZCASH_ISSUER_SEED", ""), "buyer": os.getenv("ZCASH_BUYER_SEED", ""), "offramp": os.getenv("ZCASH_OFFRAMP_SEED", "")}
         for role in ("issuer", "buyer", "offramp"):
-            kp = Keypair.random()
-            actors[role] = {"pub": Kp.public_key, "sec": kp.secret}
+            acct = OrchardUnifiedAccount.from_seed(seeds[role].strip())
+            actors[role] = {"ua": acct.unified_address, "ufvk": acct.ufvk, "keyHint": acct.spend_key_hint}
         save_db(db)
-    issuer = Keypair.from_secret(actors["issuer"]["sec"])
-    buyer = Keypair.from_secret(actors["buyer"]["sec"])
-    offramp = Keypair.from_secret(actors["offramp"]["sec"])
-    asset = Asset(coin, issuer.public_key)
-    async with httpx.AsyncClient(timeout=20.0) as hc:
-        async with ServerAsync(ZCASH_HORIZON_URL, client=AiohttpClient()) as server:
-            for kp in (issuer, buyer, offramp):
-                try:
-                    await server.load_account(kp.public_key)
-                except Exception:
-                    await hc.get(ZCASH_FRIENDBOT_URL, params={"addr": kp.public_key})
-            for holder in (buyer, offramp):
-                acct = await server.load_account(holder.public_key)
-                has_tl = any(b.get("asset_code") == coin and b.get("asset_issuer") == issuer.public_key for b in acct.raw_data.get("balances", []))
-                if not has_tl:
-                    tx = TransactionBuilder(acct, ZCASH_PASSPHRASE, base_fee=100).append_change_trust_op(asset=asset, limit="10000000").set_timeout(30).build()
-                    tx.sign(holder)
-                    await server.submit_transaction(tx)
-            buyer_acct = await server.load_account(buyer.public_key)
-            bal = next((float(b["balance"]) for b in buyer_acct.raw_data.get("balances", []) if b.get("asset_code") == coin), 0.0)
-            if bal < 100000.0:
-                iss_acct = await server.load_account(issuer.public_key)
-                tx = TransactionBuilder(iss_acct, ZCASH_PASSPHRASE, base_fee=100).append_payment_op(destination=buyer.public_key, asset=asset, amount="500000.00").set_timeout(30).build()
-                tx.sign(issuer)
-                await server.submit_transaction(tx)
-    return {"issuer": issuer, "buyer": buyer, "offramp": offramp, "asset": asset}
+    return actors
 
+def _sync_create_lock(coin, total_lock_usd, doc_hash):
+    actors = _sync_get_3_actors(coin)
+    relayer = OrchardShieldedRelayer(ZCASH_LIGHTWALLETD_URL)
+    res = relayer.broadcast_shielded_note(deal_id=f"LOCK-{doc_hash[:12]}", prn=doc_hash[:16], recipient_ua=actors["offramp"]["ua"], amount_usd=total_lock_usd, currency="USD", fiat_equiv=f"{total_lock_usd:.2f}")
+    return res["txid"]
+
+def _sync_payout(coin, amount_usd, memo_tag):
+    actors = _sync_get_3_actors(coin)
+    relayer = OrchardShielddedRelayer(ZCASH_LIGHTWALLETD_URL)
+    res = relayer.broadcast_shielded_note(deal_id=memo_tag, prn=memo_tag, recipient_ua=actors["offramp"]["ua"], amount_usd=amount_usd, currency="USD", fiat_equiv=f"{round(amount_usd,2):.2f}")
+    return res["txid"]
 class AuthReq(BaseModel):
     fullName: str
     orgName: str
