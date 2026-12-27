@@ -1,4 +1,4 @@
-[![CI](https://github.com/JEM31092010/northlink-africa/actions/workflows/ci.yml/badge.svg)](https://github.com/JEM31092010/northlink-africa/actions/workflows/ci.yml) [![PyPI version](https://shields.io)](https://pypi.org/project/zcash-shielded-trade/)
+[![CI](https://github.com/JEM31092010/northlink-africa/actions/workflows/ci.yml/badge.svg)](https://github.com/JEM31092010/northlink-africa/actions/workflows/ci.yml) [![PyPI version](https://img.shields.io/pypi/v/zcash-shielded-trade)](https://pypi.org/project/zcash-shielded-trade/)
 
 # NorthLink Africa
 ### Non-Custodial Shielded B2B Trade Clearing, Anti-Counterfeit Passports & Regulatory Tax OS on Zcash
