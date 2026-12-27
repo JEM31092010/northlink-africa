@@ -1,6 +1,4 @@
-[![CI](https://github.com/JEM31092010/northlink-africa/actions/workflows/ci.yml/badge.svg)](https://github.com/JEM31092010/northlink-africa/actions/workflows/ci.yml)
-
-[![PyPI version](https://shields.io)](https://pypi.org)
+[![CI](https://github.com/JEM31092010/northlink-africa/actions/workflows/ci.yml/badge.svg)](https://github.com/JEM31092010/northlink-africa/actions/workflows/ci.yml) [![PyPI version](https://shields.io)](https://pypi.org/project/zcash-shielded-trade/)
 
 # NorthLink Africa
 ### Non-Custodial Shielded B2B Trade Clearing, Anti-Counterfeit Passports & Regulatory Tax OS on Zcash
@@ -85,7 +83,7 @@ All testnet settlement proofs link directly to the public **CipherScan Zcash Tes
 
 ## Quickstart (`zcash-shielded-trade` SDK)
 
-Install directly from [PyPI](https://pypi.org):
+Install directly from [PyPI](https://pypi.org/project/zcash-shielded-trade/):
 
 ```bash
 pip install zcash-shielded-trade
