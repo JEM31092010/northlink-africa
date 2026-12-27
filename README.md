@@ -1,5 +1,7 @@
 [![CI](https://github.com/JEM31092010/northlink-africa/actions/workflows/ci.yml/badge.svg)](https://github.com/JEM31092010/northlink-africa/actions/workflows/ci.yml)
 
+[![PyPI version](https://shields.io)](https://pypi.org)
+
 # NorthLink Africa
 ### Non-Custodial Shielded B2B Trade Clearing, Anti-Counterfeit Passports & Regulatory Tax OS on Zcash
 
@@ -80,3 +82,27 @@ All testnet settlement proofs link directly to the public **CipherScan Zcash Tes
 - **Zcash Testnet Reference Tx #3:** [`8c31ca96f867bc9a60560343441d1629519cef727be919125f2967b6b754f3f6`](https://cipherscan.app) ([View on CipherScan](https://cipherscan.app))
 - **Zcash Testnet Reference Tx #4:** [`f778e8ed619d11ed3b4492338213631fed4612e98d380406047796fe2f8bee60`](https://cipherscan.app) ([View on CipherScan](https://cipherscan.app))
 - **Zcash Testnet Reference Tx #5:** [`482e351383d6cb72b857398599859740c08dd1b63a1051955b4688ce49318ba1`](https://cipherscan.app) ([View on CipherScan](https://cipherscan.app))
+
+## Quickstart (`zcash-shielded-trade` SDK)
+
+Install directly from [PyPI](https://pypi.org):
+
+```bash
+pip install zcash-shielded-trade
+```
+
+```python
+from zcash_shielded_trade import build_v1_memo_payload, encode_zip321_memo, verify_v1_memo_binding
+
+memo = build_v1_memo_payload(
+    deal_id="DEAL-2026-0042",
+    prn="EFRIS-882104",
+    recipient_ua="utest1q7x18rt8y2z23a4b5c6d7e8f9g0h1j2k3l4m5n6p7q8r9s0t1u2v3wx4y5z6a7b8c9d",
+    amount_zat=125000000,
+    currency="USD",
+    fiat_equiv="5000.00",
+    expires_at=1798761600,
+)
+encoded_memo = encode_zip321_memo(memo)
+print("Commitment:", memo["commitment"])
+```
