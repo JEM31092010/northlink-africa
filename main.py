@@ -13,7 +13,7 @@ APP_NAME = "NorthLink Africa"
 PORT = int(os.getenv("PORT", "3000"))
 DB_FILE = "northlink_zcash_db.json"
 ZCASH_LIGHTWALLETD_URL = os.getenv("ZCASH_LIGHTWALLETD_URL", OrchardNetwork.TESTNET_LIGHTWALLETD_URL )
-CORPORATE_FEE_WALLET = os.getenv("CORPORATE_FEE_WALLET", "utest1northlinkafricaorchardtreasury9988776655443322110011")
+CORPORATE_FEE_WALLET = os.getenv("CORPORATE_FEE_WALLET", "utest1c99jcvfpmelyukdtt9syw6et6j322p4nfmpaumd82ctngszrj7wsjuzav9etzgk2lwvkuxer8kdp3fzr3cdh53dffshq8c9m405qr6v5w")
 ADMIN_MASTER_PIN = os.getenv("ADMIN_MASTER_PIN", "902026")
 APP_URL = os.getenv("APP_URL", f"http://localhost:{PORT}")
 
