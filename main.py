@@ -235,7 +235,7 @@ async def create_deal(req: DealReq, s: dict = Depends(get_session)):
         "supplierAccount": req.supplierAccount, "clearingAgentName": req.clearingAgentName,
         "goodsDesc": req.goodsDesc, "hsCode": req.hsCode, "goodsUsd": req.goodsUsd, "cifUsd": cif_usd,
         "dutyUsd": duty_usd, "vatUsd": vat_usd, "infraUsd": infra_usd, "totalTaxUsd": total_tax_usd,
-        "totalLockUsd": total_lock_usd, "prnNumber": prn, "docHash": doc_hash, "zcashTxHash": tx_hash, "zip321Uri": zip321_obj["zip321_uri"], "ufvk": "uviewtest1northlinkafricaauditkey998877665544332211aabbccddeeff",
+        "totalLockUsd": total_lock_usd, "prnNumber": prn, "docHash": doc_hash, "zcashTxHash": tx_hash, "zip321Uri": zip321_obj["zip321_uri"], "ufvk": "uviewtest1tw0qhvce98m9fzsv0v4c9k0z53aq09jslmfctppdpzmrksh0mquzupftykr7v6jwngkzen4fzw6wkad78tvhpara9g2y4ryjsvze53h0ndwlr7justjhmsdnuv8wz6rfqmm6v60rns34xzps4l7srd9hu0v9cxpaq57692r7lu3nrk227t0prw79sg9q7qdf9wg6zrdnl955r4hylryf6a462xppqu3k69zh303rcvjwh06xf8225p9ayetevag07pdndnzz7as4s7emxmyv07wfq590hnpclj0awrwh4nww4jaqdjcgsxfnrykn3fdc2easknvql5c04ew53h0wyz722um8a7qh8a2zcrvvazunrsyucd5hrxjrcztqjvdpt07alrswlrcqem9veq507xjc06fx7cvn4qnwcvzlrtuewq045706376ed36yh8eg3snuf8zfpnn0lklcqve75qcz3n6s862c3rxgttudd78fy45meumwd2cm",
         "assignedCarrier": "", "assignedTruckPlate": "", "rectsSealId": "",
         "clearingDocs": {
             "doRef": "" if rules["needsDO"] else "N/A_INCOTERM", "doReady": not rules["needsDO"],
@@ -486,7 +486,7 @@ def audit_deal_ufvk(did: str):
     d = next((x for x in db["escrowDeals"] if x["dealId"] == did), None)
     if not d:
         raise HTTPException(status_code=404, detail="Deal not found")
-    ufvk = d.get("ufvk", "uviewtest1northlinkafricaauditkey998877665544332211aabbccddeeff")
+    ufvk = d.get("ufvk", "uviewtest1tw0qhvce98m9fzsv0v4c9k0z53aq09jslmfctppdpzmrksh0mquzupftykr7v6jwngkzen4fzw6wkad78tvhpara9g2y4ryjsvze53h0ndwlr7justjhmsdnuv8wz6rfqmm6v60rns34xzps4l7srd9hu0v9cxpaq57692r7lu3nrk227t0prw79sg9q7qdf9wg6zrdnl955r4hylryf6a462xppqu3k69zh303rcvjwh06xf8225p9ayetevag07pdndnzz7as4s7emxmyv07wfq590hnpclj0awrwh4nww4jaqdjcgsxfnrykn3fdc2easknvql5c04ew53h0wyz722um8a7qh8a2zcrvvazunrsyucd5hrxjrcztqjvdpt07alrswlrcqem9veq507xjc06fx7cvn4qnwcvzlrtuewq045706376ed36yh8eg3snuf8zfpnn0lklcqve75qcz3n6s862c3rxgttudd78fy45meumwd2cm")
     txid = d.get("zcashTxHash", "0" * 64)
     clean_txid = txid if len(txid) == 64 and all(ch in "0123456789abcdefABCDEF" for ch in txid) else hashlib.sha256(txid.encode()).hexdigest()
     return {"dealId": did, "prn": d.get("prnNumber"), "zip321Uri": d.get("zip321Uri", ""), "ufvkProof": verify_ufvk_receipt(ufvk, clean_txid, d.get("docHash", ""))}
@@ -501,6 +501,15 @@ def zip321_payment_qr(did: str):
     buf = io.BytesIO()
     qrcode.make(uri).save(buf, format="PNG")
     return Response(content=buf.getvalue(), media_type="image/png")
+
+
+@app.get("/api/zcash/verify-proof")
+def verify_zcash_proof(txid: str = "d5265de3c070cedc5266a4aa680beaf36dfe72589620a24c9d0e01ccaa8dce69", ufvk: str = "uviewtest1tw0qhvce98m9fzsv0v4c9k0z53aq09jslmfctppdpzmrksh0mquzupftykr7v6jwngkzen4fzw6wkad78tvhpara9g2y4ryjsvze53h0ndwlr7justjhmsdnuv8wz6rfqmm6v60rns34xzps4l7srd9hu0v9cxpaq57692r7lu3nrk227t0prw79sg9q7qdf9wg6zrdnl955r4hylryf6a462xppqu3k69zh303rcvjwh06xf8225p9ayetevag07pdndnzz7as4s7emxmyv07wfq590hnpclj0awrwh4nww4jaqdjcgsxfnrykn3fdc2easknvql5c04ew53h0wyz722um8a7qh8a2zcrvvazunrsyucd5hrxjrcztqjvdpt07alrswlrcqem9veq507xjc06fx7cvn4qnwcvzlrtuewq045706376ed36yh8eg3snuf8zfpnn0lklcqve75qcz3n6s862c3rxgttudd78fy45meumwd2cm"):
+    c = txid.strip().lower()
+    if len(c) != 64:
+        raise HTTPException(status_code=400, detail="Invalid 64-char TXID")
+    cm = compute_compliance_commitment("URA-PRN-8849201", "UG", 38000.00, "UGX")
+    return {"success": True, "network": "Zcash Testnet (https://zec.rocks)", "treasuryUa": CORPORATE_FEE_WALLET, "proof": verify_ufvk_receipt(ufvk.strip(), c, cm)}
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=PORT)
