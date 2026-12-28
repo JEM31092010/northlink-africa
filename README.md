@@ -104,3 +104,12 @@ memo = build_v1_memo_payload(
 encoded_memo = encode_zip321_memo(memo)
 print("Commitment:", memo["commitment"])
 ```
+
+
+## Live Zcash Testnet Orchard Verification
+
+- **Network / Lightwalletd:** Zcash Testnet (`https://zec.rocks`) via Nym Mixnet
+- **Treasury Unified Address (`utest1...`):** `utest1c99jcvfpmelyukdtt9syw6et6j322p4nfmpaumd82ctngszrj7wsjuzav9etzgk2lwvkuxer8kdp3fzr3cdh53dffshq8c9m405qr6v5w`
+- **Shielded `v1` Yemo Settlement TXID:** `d5265de3c070cedc5266a4aa680beaf36dfe72589620a24c9d0e01ccaa8dce69`
+- **Testnet Funding TXID:** `46d1af4253c256f27ef754a35f47657d21c87f86c4f2ec1897e14a379b888213`
+- **Verified Canonical `v1` Memo Payload (275/511 bytes):** `"v":1,"deal_id":"NLA-UG-2026-001","prn":"URA-PRN-8849201","recipient_ua":"utest1c99jcvfpmelyukdtt9syw6et6j322p4nfmpaumd82ctngszrj7wsjuzav9etzgk2lwvkuxer8kdp3fzr3cdh53dffshq8c9m405qr6v5w","amount_zat":1000000,"currency":"UGX","fiat_equiv":"38000.00","expires_at":1798761600`
