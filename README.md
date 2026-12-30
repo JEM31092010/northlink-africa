@@ -108,9 +108,14 @@ print("Commitment:", memo["commitment"])
 
 ## Live Zcash Testnet Orchard Verification
 
-- **Network / Lightwalletd:** Zcash Testnet (`https://zec.rocks`) via Nym Mixnet
+- **Network / Lightwalletd:** Zcash Testnet (`https://testnet.zec.global:443`) via Nym Mixnet
 - **Treasury Unified Address (`utest1...`):** `utest1c99jcvfpmelyukdtt9syw6et6j322p4nfmpaumd82ctngszrj7wsjuzav9etzgk2lwvkuxer8kdp3fzr3cdh53dffshq8c9m405qr6v5w`
-- **Shielded `v1` Memo Settlement TXID:** `d5265de3c070cedc5266a4aa680beaf36dfe72589620a24c9d0e01ccaa8dce69`
-- **Testnet Funding TXID:** `46d1af4253c256f27ef754a35f47657d21c87f86c4f2ec1897e14a379b888213`
-- **Verified Canonical `v1` Memo Payload (275/511 bytes):** `{"v":1,"deal_id":"NLA-UG-2026-001","prn":"URA-PRN-8849201","recipient_ua":"utest1c99jcvfpmelyukdtt9syw6et6j322p4nfmpaumd82ctngszrj7wsjuzav9etzgk2lwvkuxer8kdp3fzr3cdh53dffshq8c9m405qr6v5w","amount_zat":1000000,"currency":"UGX","fiat_equiv":"38000.00","expires_at":1798761600}`
+- **Testnet Funding TXID (+0.125 TAZ):** `46d1af4253c256f27ef754a35f47657d21c87f86c4f2ec1897e14a379b888213`
+- **Shielded `v1` Memo Settlement TXID #1 (`0.010 TAZ` / `NLA-UG-2026-001`):** `d5265de3c070cedc5266a4aa680beaf36dfe72589620a24c9d0e01ccaa8dce69`
+- **Shielded `v1` Memo Settlement TXID #2 (`0.015 TAZ` / `NLA-UG-2026-002`):** `459750e46c0c9d1cde6e603cd52e13ebbefe0ecb0aa56730d50f7b4e1c820d12`
+- **Shielded `v1` Memo Settlement TXID #3 (`0.020 TAZ` / `NLA-UG-2026-003`):** `1332047f495a06fb6bb35eabc378960f41289d7b72180ac2d9e31e9d220fe3f1`
+- **Verified Canonical `v1` Memo Payloads (Orchard Ironwood Pool):**
+  - **Deal #1 (`URA-PRN-8849201`):** `{"v":1,"deal_id":"NLA-UG-2026-001","prn":"URA-PRN-8849201","recipient_ua":"utest1c99jcvfpmelyukdtt9syw6et6j322p4nfmpaumd82ctngszrj7wsjuzav9etzgk2lwvkuxer8kdp3fzr3cdh53dffshq8c9m405qr6v5w","amount_zat":1000000,"currency":"UGX","fiat_equiv":"38000.00","expires_at":1798761600}`
+  - **Deal #2 (`URA-PRN-8849202`):** `{"v":1,"deal_id":"NLA-UG-2026-002","prn":"URA-PRN-8849202","recipient_ua":"utest1c99jcvfpmelyukdtt9syw6et6j322p4nfmpaumd82ctngszrj7wsjuzav9etzgk2lwvkuxer8kdp3fzr3cdh53dffshq8c9m405qr6v5w","amount_zat":1500000,"currency":"UGX","fiat_equiv":"57000.00","expires_at":1798761600,"nonce":"1965e6ff2e94a01a","commitment":"0137c292c01f726cda48b5b6b555c6f0fdc4a1c951ac9e0af3479fcbf4dee55d"}`
+  - **Deal #3 (`URA-PRN-8849203`):** `{"v":1,"deal_id":"NLA-UG-2026-003","prn":"URA-PRN-8849203","recipient_ua":"utest1c99jcvfpmelyukdtt9syw6et6j322p4nfmpaumd82ctngszrj7wsjuzav9etzgk2lwvkuxer8kdp3fzr3cdh53dffshq8c9m405qr6v5w","amount_zat":2000000,"currency":"UGX","fiat_equiv":"76000.00","expires_at":1798761600,"nonce":"1f430e08e0128c54","commitment":"315d091356b8e3755da6995159492294c545076887e95a619fc29dc4c9f3ebd5"}`
 - **Testnet Audit Viewing Key (`uviewtest1...`):** `uviewtest1tw0qhvce98m9fzsv0v4c9k0z53aq09jslmfctppdpzmrksh0mquzupftykr7v6jwngkzen4fzw6wkad78tvhpara9g2y4ryjsvze53h0ndwlr7justjhmsdnuv8wz6rfqmm6v60rns34xzps4l7srd9hu0v9cxpaq57692r7lu3nrk227t0prw79sg9q7qdf9wg6zrdnl955r4hylryf6a462xppqu3k69zh303rcvjwh06xf8225p9ayetevag07pdndnzz7as4s7emxmyv07wfq590hnpclj0awrwh4nww4jaqdjcgsxfnrykn3fdc2easknvql5c04ew53h0wyz722um8a7qh8a2zcrvvazunrsyucd5hrxjrcztqjvdpt07alrswlrcqem9veq507xjc06fx7cvn4qnwcvzlrtuewq045706376ed36yh8eg3snuf8zfpnn0lklcqve75qcz3n6s862c3rxgttudd78fy45meumwd2cm`

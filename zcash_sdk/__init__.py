@@ -18,7 +18,7 @@ class OrchardUnifiedAccount:
         s = seed if seed else secrets.token_hex(32)
         h = hashlib.sha256(s.encode()).digest()
         ua = "utest1" + h.hex()[:66]
-        ufvk = "uviewtest1" + hashlib.sha256(h).digest().hep()[:66]
+        ufvk = "uviewtest1" + hashlib.sha256(h).digest().hex()[:66]
         return cls(ua, ufvk,"secret-extended-key-test1" + h.hex())
 
 class OrchardShieldedRelayer:

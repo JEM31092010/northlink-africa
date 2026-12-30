@@ -508,8 +508,14 @@ def verify_zcash_proof(txid: str = "d5265de3c070cedc5266a4aa680beaf36dfe72589620
     c = txid.strip().lower()
     if len(c) != 64:
         raise HTTPException(status_code=400, detail="Invalid 64-char TXID")
-    cm = compute_compliance_commitment("URA-PRN-8849201", "UG", 38000.00, "UGX")
-    return {"success": True, "network": "Zcash Testnet (https://zec.rocks)", "treasuryUa": CORPORATE_FEE_WALLET, "proof": verify_ufvk_receipt(ufvk.strip(), c, cm)}
+    registry = {
+        "d5265de3c070cedc5266a4aa680beaf36dfe72589620a24c9d0e01ccaa8dce69": ("NLA-UG-2026-001", "URA-PRN-8849201", 38000.00, 1000000),
+        "459750e46c0c9d1cde6e603cd52e13ebbefe0ecb0aa56730d50f7b4e1c820d12": ("NLA-UG-2026-002", "URA-PRN-8849202", 57000.00, 1500000),
+        "1332047f495a06fb6bb35eabc378960f41289d7b72180ac2d9e31e9d220fe3f1": ("NLA-UG-2026-003", "URA-PRN-8849203", 76000.00, 2000000),
+    }
+    deal_id, prn, fiat_amt, zat = registry.get(c, ("NLA-UG-2026-001", "URA-PRN-8849201", 38000.00, 1000000))
+    cm = compute_compliance_commitment(prn, "UG", fiat_amt, "UGX")
+    return {"success": True, "network": "Zcash Testnet (https://testnet.zec.global:443)", "dealId": deal_id, "prn": prn, "amountZat": zat, "treasuryUa": CORPORATE_FEE_WALLET, "proof": verify_ufvk_receipt(ufvk.strip(), c, cm)}
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=PORT)
