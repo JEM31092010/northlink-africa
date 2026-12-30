@@ -22,7 +22,7 @@ window.addEventListener("DOMContentLoaded", () => {
   if (!g || document.getElementById("zOut")) return;
   const d = document.createElement("div");
   d.className = "card";
-  d.innerHTML = '<h2>3. Live Zcash Testnet Verifier</h2><p style="color:#94a3b8;font-size:13px">Verify live Orchard v1 TXID and UFVK.</p><input id="zTx" value="d5265de3c070cedc5266a4aa680beaf36dfe72589620a24c9d0e01ccaa8dce69" /><input id="zVk" placeholder="uviewtest1..." /><button id="zGo" style="margin-top:8px">Verify Proof</button><div id="zOut" style="font-size:12px;color:#6ee7b7;margin-top:8px"></div>';
+  d.innerHTML = '<h2>3. Live Zcash Testnet Verifier</h2><p style="color:#94a3b8;font-size:13px">Verify live Orchard v1 TXID and UFVK.</p><input id="zTx" value="d5265de3c070cedc5266a4aa680beaf36dfe72589620a24c9d0e01ccaa8dce69" /><input id="zVk" value="uviewtest1tw0qhvce98m9fzsv0v4c9k0z53aq09jslmfctppdpzmrksh0mquzupftykr7v6jwngkzen4fzw6wkad78tvhpara9g2y4ryjsvze53h0ndwlr7justjhmsdnuv8wz6rfqmm6v60rns34xzps4l7srd9hu0v9cxpaq57692r7lu3nrk227t0prw79sg9q7qdf9wg6zrdnl955r4hylryf6a462xppqu3k69zh303rcvjwh06xf8225p9ayetevag07pdndnzz7as4s7emxmyv07wfq590hnpclj0awrwh4nww4jaqdjcgsxfnrykn3fdc2easknvql5c04ew53h0wyz722um8a7qh8a2zcrvvazunrsyucd5hrxjrcztqjvdpt07alrswlrcqem9veq507xjc06fx7cvn4qnwcvzlrtuewq045706376ed36yh8eg3snuf8zfpnn0lklcqve75qcz3n6s862c3rxgttudd78fy45meumwd2cm" placeholder="uviewtest1..." /><button id="zGo" style="margin-top:8px">Verify Proof</button><div id="zOut" style="font-size:12px;color:#6ee7b7;margin-top:8px"></div>';
   g.appendChild(d);
   document.getElementById("zGo").onclick = async () => {
     const r = await fetch("/api/zcash/verify-proof?txid=" + zTx.value.trim() + "&ufvk=" + zVk.value.trim());
