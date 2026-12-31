@@ -1,3 +1,8 @@
+"""Pre-grant deterministic sandbox simulator for NorthLink Africa.
+
+Generates deterministic test keys/TXIDs when no live Zaino/zingo-cli node is attached.
+Milestone 1 replaces broadcast_shielded_note() with live Zaino + zingo-cli/librustzcash FFI.
+"""
 import hashlib, secrets, time, uuid
 from zcash_shielded_trade import build_v1_memo_payload, encode_zip321_memo
 
