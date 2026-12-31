@@ -55,6 +55,6 @@ def verify_ufvk_receipt(ufvk: str, txid: str, expected_commitment: str, live_che
         "explorer_url": explorer_url,
         "commitment": expected_commitment,
         "ufvk_prefix": ufvk[:16] + "...",
-        "proof_hash": proof_digest[:32],
+        "ufvk_fingerprint": proof_digest[:16], "proof_hash": proof_digest[:32],
         "m1_roadmap": "Full Orchard compact-block trial decryption via Zaino + zingo-cli/librustzcash FFI",
     }
