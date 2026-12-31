@@ -6,3 +6,5 @@ northlink_zcash_db.json
 *.egg-info/
 dist/
 build/
+
+bin/

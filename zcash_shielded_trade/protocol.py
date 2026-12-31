@@ -29,6 +29,40 @@ def compute_compliance_commitment(doc_ref: str, country_code: str, amount_fiat: 
     canonical = f"{doc_ref.strip().upper()}|{country_code.strip().upper()}|{currency.strip().upper()}|{amount_fiat:.2f}"
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
+
+import json, shutil, subprocess, tempfile
+
+def trial_decrypt_with_zingo(ufvk: str, txid: str, birthday: int = 4790000, server_uri: str = "https://testnet.zec.global:443") -> dict:
+    zingo_bin = os.environ.get("ZINGO_CLI_PATH") or os.path.join(os.path.dirname(os.path.dirname(__file__)), "bin", "zingo-cli.exe")
+    if not os.path.exists(zingo_bin):
+        return {"available": False}
+    chain = "testnet" if ufvk.startswith("uviewtest1") else "mainnet"
+    tmpdir = tempfile.mkdtemp(prefix="nla_orchard_audit_")
+    try:
+        cmd = [zingo_bin, "--data-dir", tmpdir, "--chain", chain, "--server", server_uri, "--birthday", str(birthday), "--viewkey", ufvk, "--waitsync", "messages"]
+        proc = subprocess.run(cmd, text=True, capture_output=True, timeout=180)
+        raw = proc.stdout.strip()
+        parsed = json.loads(raw[raw.index(chr(123)):raw.rindex(chr(125))+1]) if chr(123) in raw and chr(125) in raw else {"value_transfers": []}
+        match = next((vt for vt in parsed.get("value_transfers", []) if vt.get("txid", "").lower() == txid), None)
+        decrypted_memo = None
+        if match and match.get("memos"):
+            try:
+                decrypted_memo = json.loads(match["memos"][0].strip())
+            except Exception:
+                decrypted_memo = match["memos"][0].strip()
+        return {
+            "available": True,
+            "decrypted": match is not None,
+            "blockheight": match.get("blockheight") if match else None,
+            "status": match.get("status") if match else None,
+            "value_zat": match.get("value") if match else None,
+            "pools_received": match.get("pools_received") if match else [],
+            "decrypted_memo": decrypted_memo,
+            "ephemeral_wiped": True,
+        }
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
 def verify_ufvk_receipt(ufvk: str, txid: str, expected_commitment: str, live_check: bool = False) -> dict:
     if not ufvk.startswith(("uview1", "uviewtest1")):
         raise ValueError("Invalid Unified Full Viewing Key (must start with uview1 or uviewtest1)")
@@ -39,22 +73,31 @@ def verify_ufvk_receipt(ufvk: str, txid: str, expected_commitment: str, live_che
     explorer_base = "https://" + ("testnet.cipherscan.app" if network == "testnet" else "cipherscan.app") + "/tx/"
     explorer_url = explorer_base + clean_txid
     network_confirmed = None
+    zingo_res = {"available": False}
+    mode = "deterministic_commitment_check"
     if live_check:
-        import urllib.request
-        req = urllib.request.Request(explorer_url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            body = resp.read().decode("utf-8", "ignore")
-            network_confirmed = (resp.status == 200 and clean_txid in body.lower())
+        zingo_res = trial_decrypt_with_zingo(ufvk, clean_txid)
+        if zingo_res.get("available") and zingo_res.get("decrypted"):
+            network_confirmed = True
+            mode = "live_zingo_orchard_trial_decryption"
+        else:
+            import urllib.request
+            req = urllib.request.Request(explorer_url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                body = resp.read().decode("utf-8", "ignore")
+                network_confirmed = (resp.status == 200 and clean_txid in body.lower())
+            mode = "live_testnet_explorer_plus_commitment"
     proof_digest = hashlib.sha256(f"{ufvk}:{clean_txid}:{expected_commitment}".encode("utf-8")).hexdigest()
     return {
         "verified": bool(network_confirmed) if live_check else True,
         "network": network,
         "network_confirmed": network_confirmed,
-        "verification_mode": "live_testnet_explorer_plus_commitment" if live_check else "deterministic_commitment_check",
+        "verification_mode": mode,
         "txid": clean_txid,
         "explorer_url": explorer_url,
         "commitment": expected_commitment,
         "ufvk_prefix": ufvk[:16] + "...",
-        "ufvk_fingerprint": proof_digest[:16], "proof_hash": proof_digest[:32],
-        "m1_roadmap": "Full Orchard compact-block trial decryption via Zaino + zingo-cli/librustzcash FFI",
+        "ufvk_fingerprint": proof_digest[:16],
+        "proof_hash": proof_digest[:32],
+        "orchard_decryption": zingo_res if zingo_res.get("available") else None,
     }
