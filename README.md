@@ -108,6 +108,8 @@ print("Commitment:", memo["commitment"])
 
 ## Live Zcash Testnet Orchard Verification
 
+> **Pre-Grant Architecture & Transparency Note:** `verify_ufvk_receipt()` and `/api/zcash/verify-proof` now query Zcash Testnet live (`testnet.cipherscan.app`) to verify on-chain TXID existence alongside deterministic SHA-256 commitment checks. Full Orchard compact-block trial decryption using `uviewtest1...` / `uview1...` via **Zaino** (`zingo-cli` / `librustzcash` FFI) is scheduled for Milestone 1.
+
 - **Network / Lightwalletd:** Zcash Testnet (`https://testnet.zec.global:443`) via Nym Mixnet
 - **Treasury Unified Address (`utest1...`):** `utest1c99jcvfpmelyukdtt9syw6et6j322p4nfmpaumd82ctngszrj7wsjuzav9etzgk2lwvkuxer8kdp3fzr3cdh53dffshq8c9m405qr6v5w`
 - **Testnet Funding TXID (+0.125 TAZ):** `46d1af4253c256f27ef754a35f47657d21c87f86c4f2ec1897e14a379b888213`

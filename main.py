@@ -504,7 +504,7 @@ def zip321_payment_qr(did: str):
 
 
 @app.get("/api/zcash/verify-proof")
-def verify_zcash_proof(txid: str = "d5265de3c070cedc5266a4aa680beaf36dfe72589620a24c9d0e01ccaa8dce69", ufvk: str = "uviewtest1tw0qhvce98m9fzsv0v4c9k0z53aq09jslmfctppdpzmrksh0mquzupftykr7v6jwngkzen4fzw6wkad78tvhpara9g2y4ryjsvze53h0ndwlr7justjhmsdnuv8wz6rfqmm6v60rns34xzps4l7srd9hu0v9cxpaq57692r7lu3nrk227t0prw79sg9q7qdf9wg6zrdnl955r4hylryf6a462xppqu3k69zh303rcvjwh06xf8225p9ayetevag07pdndnzz7as4s7emxmyv07wfq590hnpclj0awrwh4nww4jaqdjcgsxfnrykn3fdc2easknvql5c04ew53h0wyz722um8a7qh8a2zcrvvazunrsyucd5hrxjrcztqjvdpt07alrswlrcqem9veq507xjc06fx7cvn4qnwcvzlrtuewq045706376ed36yh8eg3snuf8zfpnn0lklcqve75qcz3n6s862c3rxgttudd78fy45meumwd2cm"):
+def verify_zcash_proof(txid: str = "d5265de3c070cedc5266a4aa680beaf36dfe72589620a24c9d0e01ccaa8dce69", ufvk: str = "uviewtest1tw0qhvce98m9fzsv0v4c9k0z53aq09jslmfctppdpzmrksh0mquzupftykr7v6jwngkzen4fzw6wkad78tvhpara9g2y4ryjsvze53h0ndwlr7justjhmsdnuv8wz6rfqmm6v60rns34xzps4l7srd9hu0v9cxpaq57692r7lu3nrk227t0prw79sg9q7qdf9wg6zrdnl955r4hylryf6a462xppqu3k69zh303rcvjwh06xf8225p9ayetevag07pdndnzz7as4s7emxmyv07wfq590hnpclj0awrwh4nww4jaqdjcgsxfnrykn3fdc2easknvql5c04ew53h0wyz722um8a7qh8a2zcrvvazunrsyucd5hrxjrcztqjvdpt07alrswlrcqem9veq507xjc06fx7cvn4qnwcvzlrtuewq045706376ed36yh8eg3snuf8zfpnn0lklcqve75qcz3n6s862c3rxgttudd78fy45meumwd2cm", live: bool = True):
     c = txid.strip().lower()
     if len(c) != 64:
         raise HTTPException(status_code=400, detail="Invalid 64-char TXID")
@@ -513,9 +513,13 @@ def verify_zcash_proof(txid: str = "d5265de3c070cedc5266a4aa680beaf36dfe72589620
         "459750e46c0c9d1cde6e603cd52e13ebbefe0ecb0aa56730d50f7b4e1c820d12": ("NLA-UG-2026-002", "URA-PRN-8849202", 57000.00, 1500000),
         "1332047f495a06fb6bb35eabc378960f41289d7b72180ac2d9e31e9d220fe3f1": ("NLA-UG-2026-003", "URA-PRN-8849203", 76000.00, 2000000),
     }
-    deal_id, prn, fiat_amt, zat = registry.get(c, ("NLA-UG-2026-001", "URA-PRN-8849201", 38000.00, 1000000))
+    deal_id, prn, fiat_amt, zat = registry.get(c, ("CUSTOM-TESTNET-TX", "URA-PRN-LIVE", 38000.00, 1000000))
     cm = compute_compliance_commitment(prn, "UG", fiat_amt, "UGX")
-    return {"success": True, "network": "Zcash Testnet (https://testnet.zec.global:443)", "dealId": deal_id, "prn": prn, "amountZat": zat, "treasuryUa": CORPORATE_FEE_WALLET, "proof": verify_ufvk_receipt(ufvk.strip(), c, cm)}
+    try:
+        proof = verify_ufvk_receipt(ufvk.strip(), c, cm, live_check=live)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Zcash Testnet lookup failed: {exc}")
+    return {"success": True, "network": "Zcash Testnet (CipherScan + Zaino/Zingo M1 Roadmap)", "dealId": deal_id, "prn": prn, "amountZat": zat, "treasuryUa": CORPORATE_FEE_WALLET, "proof": proof}
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=PORT)

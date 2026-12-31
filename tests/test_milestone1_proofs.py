@@ -15,7 +15,7 @@ class TestMilestone1Proofs(unittest.TestCase):
             ("459750e46c0c9d1cde6e603cd52e13ebbefe0ecb0aa56730d50f7b4e1c820d12", "NLA-UG-2026-002"),
             ("1332047f495a06fb6bb35eabc378960f41289d7b72180ac2d9e31e9d220fe3f1", "NLA-UG-2026-003"),
         ]:
-            res = verify_zcash_proof(txid=txid)
+            res = verify_zcash_proof(txid=txid, live=False)
             self.assertEqual(res["dealId"], expected_deal)
             self.assertTrue(res["proof"]["verified"])
 
