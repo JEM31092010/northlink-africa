@@ -519,7 +519,7 @@ def verify_zcash_proof(txid: str = "d5265de3c070cedc5266a4aa680beaf36dfe72589620
         proof = verify_ufvk_receipt(ufvk.strip(), c, cm, live_check=live)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Zcash Testnet lookup failed: {exc}")
-    return {"success": True, "network": "Zcash Testnet (CipherScan + Zaino/Zingo M1 Roadmap)", "dealId": deal_id, "prn": prn, "amountZat": zat, "treasuryUa": CORPORATE_FEE_WALLET, "proofHash": proof["proof_hash"], "verified": proof["verified"], "proofHash": proof["proof_hash"], "verified": proof["verified"], "proof": proof}
+    return {"success": True, "network": "Zcash Testnet (CipherScan + Zaino/Zingo M1 Roadmap)", "dealId": deal_id, "prn": prn, "amountZat": zat, "treasuryUa": CORPORATE_FEE_WALLET, "proofHash": proof["proof_hash"], "verified": proof["verified"], "proofHash": proof["proof_hash"], "proofCommitment": proof["commitment"], "commitment": proof["commitment"], "hash": proof["proof_hash"], "verified": proof["verified"], "proof": proof}
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=PORT)
