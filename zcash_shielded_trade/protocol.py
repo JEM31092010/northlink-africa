@@ -33,7 +33,7 @@ def compute_compliance_commitment(doc_ref: str, country_code: str, amount_fiat: 
 
 import json, shutil, subprocess, tempfile
 
-def trial_decrypt_with_zingo(ufvk: str, txid: str, birthday: int = 4790000, server_uri: str = "https://testnet.zec.global:443") -> dict:
+def trial_decrypt_with_zingo(ufvk: str, txid: str, birthday: int = 4803400, server_uri: str = "https://testnet.zec.global:443") -> dict:
     zingo_bin = os.environ.get("ZINGO_CLI_PATH") or os.path.join(os.path.dirname(os.path.dirname(__file__)), "bin", "zingo-cli.exe" if os.name == "nt" else "zingo-cli")
     worker_url = os.environ.get("ZINGO_WORKER_URL", "").strip().rstrip("/")
     if worker_url and not os.path.exists(zingo_bin):
