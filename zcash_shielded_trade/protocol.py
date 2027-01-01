@@ -70,6 +70,7 @@ def trial_decrypt_with_zingo(ufvk: str, txid: str, birthday: int = 4803400, serv
             "pools_received": match.get("pools_received") if match else [],
             "decrypted_memo": decrypted_memo,
             "ephemeral_wiped": True,
+            "cli_stderr": (proc.stderr.strip()[-300:] if proc.returncode != 0 or match is None else None),
         }
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
