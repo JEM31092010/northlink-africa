@@ -35,6 +35,16 @@ import json, shutil, subprocess, tempfile
 
 def trial_decrypt_with_zingo(ufvk: str, txid: str, birthday: int = 4790000, server_uri: str = "https://testnet.zec.global:443") -> dict:
     zingo_bin = os.environ.get("ZINGO_CLI_PATH") or os.path.join(os.path.dirname(os.path.dirname(__file__)), "bin", "zingo-cli.exe")
+    worker_url = os.environ.get("ZINGO_WORKER_URL", "").strip().rstrip("/")
+    if worker_url and not os.path.exists(zingo_bin):
+        import urllib.parse, urllib.request
+        q = urllib.parse.urlencode({"ufvk": ufvk, "txid": txid, "birthday": birthday})
+        req = urllib.request.Request(f"{worker_url}/decrypt?{q}", headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            data["available"] = True
+            data["worker_mode"] = "remote_zingo_vps"
+            return data
     if not os.path.exists(zingo_bin):
         return {"available": False}
     chain = "testnet" if ufvk.startswith("uviewtest1") else "mainnet"
