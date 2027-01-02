@@ -9,9 +9,7 @@ description = "Non-custodial Python SDK for Zcash ZIP-321 payment request URIs, 
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-authors = [
-    {name = "Nelkon Hermann", email = "nelkonhermann@gmail.com", email = "nhermann830@gmail.com"}
-]
+authors = [{ name = "Nelkon Hermann", email = "nelkonhermann@gmail.com" }]
 keywords = ["zcash", "zip-321", "ufvk", "zip-316", "privacy", "payments", "trade-finance", "audit"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
