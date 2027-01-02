@@ -9,16 +9,13 @@ permissions:
 jobs:
   build-linux:
     runs-on: ubuntu-latest
-    container: debian:bookworm
+    container: rust:1.85-bookworm
     steps:
       - uses: actions/checkout@v4
       - name: Install build dependencies
-        run: apt-get update && apt-get install -y curl build-essential pkg-config libssl-dev protobuf-compiler cmake git ca-certificates
-      - name: Install Rust
-        run: curl --proto "=https" --tlsv1.2 -sSf https://rustup.rs | sh -s -- -y
+        run: apt-get update && apt-get install -y pkg-config libssl-dev protobuf-compiler cmake git ca-certificates
       - name: Build zingo-cli for Debian Bookworm (glibc 2.36)
         run: |
-          export PATH="$HOME/.cargo/bin:$PATH"
           git clone --depth 1 https://github.com/zingolabs/zingolib.git /tmp/zingolib
           cargo build --release --manifest-path /tmp/zingolib/bin/cli/Cargo.toml
           cp /tmp/zingolib/target/release/zingo*-cli ./zingo-cli-linux-x86_64
